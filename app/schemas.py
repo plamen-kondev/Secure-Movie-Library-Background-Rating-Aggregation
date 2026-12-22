@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
+from app.enums import Role
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -52,3 +53,23 @@ class MovieOut(BaseModel):
     enrichment_status: str
     created_at: datetime
     updated_at: datetime
+
+
+class UserRegister(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
+    password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value):
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("password must be at most 72 bytes long")
+        return value
+
+
+class UserOut(BaseModel):
+    id: int
+    username: str
+    role: Role

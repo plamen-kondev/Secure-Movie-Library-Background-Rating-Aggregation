@@ -3,9 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 
 from app.database import get_db, init_db
-
 from app.routers import movies
 from app.errors import register_exception_handlers
+from app.routers import auth
 
 
 @asynccontextmanager
@@ -35,3 +35,4 @@ def health_db(conn=Depends(get_db)):
 
 
 app.include_router(movies.router)
+app.include_router(auth.router)
