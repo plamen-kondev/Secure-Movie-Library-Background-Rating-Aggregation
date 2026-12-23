@@ -53,3 +53,19 @@ class MovieRepository:
         with self.conn.cursor() as cur:
             cur.execute("DELETE FROM movies WHERE id = %s", (movie_id,))
             return cur.rowcount > 0
+
+
+    def complete_enrichment(self, movie_id, rating):
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "UPDATE movies SET rating = IF(rating IS NULL, %s, rating), "
+                "enrichment_status = %s WHERE id = %s",
+                (rating, "COMPLETED", movie_id),
+            )
+
+    def set_enrichment_status(self, movie_id, status):
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "UPDATE movies SET enrichment_status = %s WHERE id = %s",
+                (status, movie_id),
+            )

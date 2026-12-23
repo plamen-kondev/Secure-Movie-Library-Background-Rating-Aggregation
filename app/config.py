@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     admin_username: str = "admin"
     admin_password: str = ""
 
+    omdb_api_key: str = ""
+    omdb_base_url: str = "https://www.omdbapi.com/"
+    omdb_timeout_seconds: float = 5.0
+
 
 @lru_cache
 def get_settings() -> Settings:
