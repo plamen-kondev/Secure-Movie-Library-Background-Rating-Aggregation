@@ -73,3 +73,9 @@ class UserOut(BaseModel):
     id: int
     username: str
     role: Role
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
