@@ -40,3 +40,4 @@ def init_db():
                 cur.execute(statement)
     finally:
         conn.close()
+

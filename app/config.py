@@ -11,10 +11,12 @@ class Settings(BaseSettings):
     db_password: str
     db_name: str = "movie_library"
 
-
     jwt_secret: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+
+    admin_username: str = "admin"
+    admin_password: str = ""
 
 
 @lru_cache

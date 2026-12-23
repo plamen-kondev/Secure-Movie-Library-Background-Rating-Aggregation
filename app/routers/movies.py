@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from app.database import get_db
 from app.repositories.movies import MovieRepository
 from app.schemas import MovieCreate, MovieOut, MovieUpdate
+from app.dependencies import require_admin, require_any_role
 
 router = APIRouter(prefix="/movies", tags=["movies"])
 
@@ -18,7 +19,7 @@ def not_found(movie_id: int):
 
 
 @router.post("", response_model=MovieOut, status_code=201)
-def create_movie(payload: MovieCreate, repo=Depends(get_movie_repo)):
+def create_movie(payload: MovieCreate, repo=Depends(get_movie_repo), _admin=Depends(require_admin),):
     return repo.create(payload.title, payload.director, payload.release_year)
 
 
@@ -30,12 +31,13 @@ def list_movies(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     repo=Depends(get_movie_repo),
+    _user=Depends(require_any_role),
 ):
     return repo.list_movies(title, sort_by, order, limit, offset)
 
 
 @router.get("/{movie_id}", response_model=MovieOut)
-def get_movie(movie_id: int, repo=Depends(get_movie_repo)):
+def get_movie(movie_id: int, repo=Depends(get_movie_repo), _user=Depends(require_any_role),):
     movie = repo.get(movie_id)
     if movie is None:
         raise not_found(movie_id)
@@ -43,14 +45,14 @@ def get_movie(movie_id: int, repo=Depends(get_movie_repo)):
 
 
 @router.patch("/{movie_id}", response_model=MovieOut)
-def update_movie(movie_id: int, payload: MovieUpdate, repo=Depends(get_movie_repo)):
+def update_movie(movie_id: int, payload: MovieUpdate, repo=Depends(get_movie_repo), _admin=Depends(require_admin),):
     if repo.get(movie_id) is None:
         raise not_found(movie_id)
     return repo.update(movie_id, payload.model_dump(exclude_unset=True))
 
 
 @router.delete("/{movie_id}", status_code=204)
-def delete_movie(movie_id: int, repo=Depends(get_movie_repo)):
+def delete_movie(movie_id: int, repo=Depends(get_movie_repo), _admin=Depends(require_admin),):
     if not repo.delete(movie_id):
         raise not_found(movie_id)
     return Response(status_code=204)
