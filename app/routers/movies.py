@@ -1,11 +1,13 @@
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
+from starlette.concurrency import run_in_threadpool
 
 from app.database import get_db
 from app.repositories.movies import MovieRepository
 from app.schemas import MovieCreate, MovieOut, MovieUpdate
 from app.dependencies import require_admin, require_any_role
+from app.services.enrichment import enrich_movie
 
 router = APIRouter(prefix="/movies", tags=["movies"])
 
@@ -19,8 +21,16 @@ def not_found(movie_id: int):
 
 
 @router.post("", response_model=MovieOut, status_code=201)
-def create_movie(payload: MovieCreate, repo=Depends(get_movie_repo), _admin=Depends(require_admin),):
-    return repo.create(payload.title, payload.director, payload.release_year)
+async def create_movie(payload: MovieCreate, 
+                       background_tasks: BackgroundTasks, 
+                       repo=Depends(get_movie_repo), 
+                       _admin=Depends(require_admin),
+                       ):
+    movie = await run_in_threadpool(
+        repo.create, payload.title, payload.director, payload.release_year
+    )
+    background_tasks.add_task(enrich_movie, movie["id"], movie["title"], movie["release_year"])
+    return movie
 
 
 @router.get("", response_model=list[MovieOut])
