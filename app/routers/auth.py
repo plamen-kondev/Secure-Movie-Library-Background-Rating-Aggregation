@@ -2,18 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.config import get_settings
-from app.database import get_db
 from app.dependencies import get_current_user, get_user_repo
 from app.enums import Role
-from app.repositories.users import DuplicateUsernameError, UserRepository
+from app.repositories.users import DuplicateUsernameError
 from app.schemas import Token, UserOut, UserRegister
 from app.security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-def get_user_repo(conn=Depends(get_db)):
-    return UserRepository(conn)
 
 
 @router.post("/register", response_model=UserOut, status_code=201)
